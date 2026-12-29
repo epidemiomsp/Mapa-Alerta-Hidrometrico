@@ -187,7 +187,6 @@
     .filtro-familia { padding: 6px 8px; border-bottom: 1px solid var(--border); background: #fff; flex-shrink: 0; }
     .filtro-familia input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.8rem; min-height: 40px; }
 
-    /* ========== MOBILE ========== */
     @media (max-width: 768px) {
       .title-area p { display: none; }
       .title-area h1 { font-size: 0.78rem; }
@@ -265,12 +264,6 @@
       <button class="btn-action" onclick="prepararNuevoCentro()">
         <span class="btn-text-full">+ Centro</span><span class="btn-text-short">+ 🏠</span>
       </button>
-      <button class="btn-action" style="background:#28a745;" onclick="prepararNuevaPersona()">
-        <span class="btn-text-full">+ Persona</span><span class="btn-text-short">+ 👤</span>
-      </button>
-      <button class="btn-action" style="background:#17a2b8;" onclick="prepararNuevoMonitoreo()">
-        <span class="btn-text-full">+ Monitoreo</span><span class="btn-text-short">+ 🩺</span>
-      </button>
       <button class="btn-sec" id="btn-toggle-dptos" onclick="toggleCapaDepartamentos()">🗺️</button>
       <button class="btn-sec" id="btn-toggle-rs" onclick="toggleCapaRegionesSanitarias()">🏥</button>
       <button class="btn-sec" id="btn-toggle-centros" onclick="toggleCapaCentros()">🏠</button>
@@ -286,8 +279,6 @@
       <div class="tab-bar">
         <button class="tab-btn active" id="btn-tab-estaciones" onclick="cambiarPestana('estaciones')">🌊 Ríos</button>
         <button class="tab-btn" id="btn-tab-centros" onclick="cambiarPestana('centros')">🏠 Centros</button>
-        <button class="tab-btn" id="btn-tab-ingresos" onclick="cambiarPestana('ingresos')">📋 Ingresos</button>
-        <button class="tab-btn" id="btn-tab-monitoreo" onclick="cambiarPestana('monitoreo')">🩺 Monitoreo</button>
       </div>
 
       <div id="sec-estaciones" class="sec-tab">
@@ -342,7 +333,8 @@
           <div class="form-group"><label>Longitud *</label><input type="number" step="any" id="c-lng" required placeholder="-56.69061"></div>
         </div>
         <div class="form-group"><label>Teléfono / Responsable</label><input type="text" id="c-contacto" placeholder="Ej: 3624772121"></div>
-        <div class="form-group"><label>Insumos</label><input type="text" id="c-insumos" placeholder="Ej: 200 pastillas potabilizadoras, sueros, NaDCC"></div>
+        <div class="form-group"><label>Insumos</label><input type="text" id="c-insumos" placeholder="Ej: 200 pastillas potabilizadoras, NaDCC"></div>
+        <div class="form-group"><label>Stock Sueros</label><textarea id="c-stock-sueros" rows="2" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-family:inherit; resize:vertical;" placeholder="Ej: Suero Bivalente: 5, Suero Polivalente: 3, Suero Antiescorpionico: 2"></textarea></div>
         <div class="form-group"><label>Observaciones</label><input type="text" id="c-observaciones" placeholder="Notas adicionales del centro / institución"></div>
         <div class="form-actions">
           <button type="button" class="btn-sec" onclick="cerrarModal('modalCentro')">Cancelar</button>
@@ -618,7 +610,6 @@
         prepararNuevoCentro(lat, lng);
       });
 
-      // Mejor manejo de resize en móvil
       const resizeObserver = new ResizeObserver(() => {
         setTimeout(() => map.invalidateSize(), 100);
       });
@@ -1148,6 +1139,7 @@
       document.getElementById('c-lng').value = lng;
       document.getElementById('c-contacto').value = "";
       document.getElementById('c-insumos').value = "";
+      document.getElementById('c-stock-sueros').value = "";
       document.getElementById('c-observaciones').value = "";
       abrirModal('modalCentro');
     }
@@ -1202,6 +1194,7 @@
       document.getElementById('c-lng').value = centro.lng;
       document.getElementById('c-contacto').value = centro.contacto || "";
       document.getElementById('c-insumos').value = centro.insumos || "";
+      document.getElementById('c-stock-sueros').value = centro.stockSueros || centro.stock_sueros || "";
       document.getElementById('c-observaciones').value = centro.observaciones || "";
       abrirModal('modalCentro');
     }
@@ -1267,6 +1260,7 @@
         lng: parseFloat(rawLng),
         contacto: document.getElementById('c-contacto').value.trim() || "Sin dato",
         insumos: document.getElementById('c-insumos').value.trim() || "Sin registrar",
+        stockSueros: document.getElementById('c-stock-sueros').value.trim() || "",
         observaciones: document.getElementById('c-observaciones').value.trim() || ""
       };
       cerrarModal('modalCentro');
@@ -1560,7 +1554,9 @@
                   <b>Cant. Familias:</b> ${c.familias || 0}
                 </div>
                 <b>Contacto:</b> ${c.contacto || 'Sin dato'}<br>
-                <b>Insumos:</b> ${c.insumos || 'Sin registrar'}
+                <b>Insumos:</b> ${c.insumos || 'Sin registrar'}<br>
+                <b>Stock Sueros:</b> ${c.stockSueros || c.stock_sueros || 'Sin registrar'}
+                <div style="font-size:0.73rem; color:#495057; margin-top:2px;"><i>Total (detalle abreviado): Suero Bivalente, Suero Polivalente y Suero Antiescorpionico</i></div>
                 ${c.observaciones ? '<br><b>Observaciones:</b> ' + c.observaciones : ''}
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-top:10px; flex-wrap:wrap;">
@@ -1586,7 +1582,12 @@
       const centro = centrosData.find(c => String(c.id).trim() === String(idCentro).trim());
       if (!centro) return;
       document.getElementById('insumos-titulo').innerText = `Insumos - ${centro.nombre}`;
-      document.getElementById('insumos-contenido').innerText = centro.insumos || centro.agua || 'Sin insumos registrados';
+      const stockTxt = centro.stockSueros || centro.stock_sueros || 'Sin registrar';
+      const insTxt = centro.insumos || centro.agua || 'Sin insumos registrados';
+      document.getElementById('insumos-contenido').innerHTML =
+        `<div><b>Insumos:</b> ${insTxt}</div>` +
+        `<div style="margin-top:8px;"><b>Stock Sueros:</b> ${stockTxt}</div>` +
+        `<div style="margin-top:4px; font-size:0.85rem; color:#495057;">Total (detalle abreviado): Suero Bivalente, Suero Polivalente y Suero Antiescorpionico</div>`;
       abrirModal('modalInsumos');
     }
 
