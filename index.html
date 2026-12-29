@@ -335,7 +335,13 @@
         </div>
         <div class="form-group"><label>Teléfono / Responsable</label><input type="text" id="c-contacto" placeholder="Ej: 3624772121"></div>
         <div class="form-group"><label>Insumos</label><input type="text" id="c-insumos" placeholder="Ej: 200 pastillas potabilizadoras, NaDCC"></div>
-        <div class="form-group"><label>Stock Sueros</label><textarea id="c-stock-sueros" rows="2" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-family:inherit; resize:vertical;" placeholder="Ej: Suero Bivalente: 5, Suero Polivalente: 3, Suero Antiescorpionico: 2"></textarea></div>
+        <div class="form-group"><label style="font-weight:700; color:#0a84ff;">Stock de Sueros (totales)</label></div>
+        <div class="form-row-3">
+          <div class="form-group"><label>Bivalente</label><input type="number" id="c-bivalente" value="0" min="0" placeholder="0"></div>
+          <div class="form-group"><label>Polivalente</label><input type="number" id="c-polivalente" value="0" min="0" placeholder="0"></div>
+          <div class="form-group"><label>Antiescorpiónico</label><input type="number" id="c-antiescorpionico" value="0" min="0" placeholder="0"></div>
+        </div>
+        <div class="form-group"><label>Detalle completo (lotes y vencimientos)</label><textarea id="c-stock-sueros" rows="3" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-family:inherit; resize:vertical;" placeholder="Ej: 5 fcos - lote 295 - 31/3/28; 6 fcos - 8208/10714 vto 11-27; 1 fco lote 945, vto.12/27..."></textarea></div>
         <div class="form-group"><label>Observaciones</label><input type="text" id="c-observaciones" placeholder="Notas adicionales del centro / institución"></div>
         <div class="form-actions">
           <button type="button" class="btn-sec" onclick="cerrarModal('modalCentro')">Cancelar</button>
@@ -1141,6 +1147,9 @@
       document.getElementById('c-lng').value = lng;
       document.getElementById('c-contacto').value = "";
       document.getElementById('c-insumos').value = "";
+      document.getElementById('c-bivalente').value = "0";
+      document.getElementById('c-polivalente').value = "0";
+      document.getElementById('c-antiescorpionico').value = "0";
       document.getElementById('c-stock-sueros').value = "";
       document.getElementById('c-observaciones').value = "";
       abrirModal('modalCentro');
@@ -1196,7 +1205,10 @@
       document.getElementById('c-lng').value = centro.lng;
       document.getElementById('c-contacto').value = centro.contacto || "";
       document.getElementById('c-insumos').value = centro.insumos || "";
-      document.getElementById('c-stock-sueros').value = centro.stockSueros || centro.stock_sueros || "";
+      document.getElementById('c-bivalente').value = centro.bivalente_total || 0;
+      document.getElementById('c-polivalente').value = centro.polivalente_total || 0;
+      document.getElementById('c-antiescorpionico').value = centro.antiescorpionico_total || 0;
+      document.getElementById('c-stock-sueros').value = centro.stock_sueros_detalle || centro.stockSueros || centro.stock_sueros || "";
       document.getElementById('c-observaciones').value = centro.observaciones || "";
       abrirModal('modalCentro');
     }
@@ -1262,6 +1274,10 @@
         lng: parseFloat(rawLng),
         contacto: document.getElementById('c-contacto').value.trim() || "Sin dato",
         insumos: document.getElementById('c-insumos').value.trim() || "Sin registrar",
+        bivalente_total: parseInt(document.getElementById('c-bivalente').value) || 0,
+        polivalente_total: parseInt(document.getElementById('c-polivalente').value) || 0,
+        antiescorpionico_total: parseInt(document.getElementById('c-antiescorpionico').value) || 0,
+        stock_sueros_detalle: document.getElementById('c-stock-sueros').value.trim() || "",
         stockSueros: document.getElementById('c-stock-sueros').value.trim() || "",
         observaciones: document.getElementById('c-observaciones').value.trim() || ""
       };
@@ -1557,9 +1573,15 @@
                 </div>
                 <b>Contacto:</b> ${c.contacto || 'Sin dato'}<br>
                 <b>Insumos:</b> ${c.insumos || 'Sin registrar'}<br>
-                <b>Stock Sueros:</b> ${c.stockSueros || c.stock_sueros || 'Sin registrar'}
-                <div style="font-size:0.73rem; color:#495057; margin-top:2px;"><i>Total (detalle abreviado): Suero Bivalente, Suero Polivalente y Suero Antiescorpionico</i></div>
-                ${c.observaciones ? '<br><b>Observaciones:</b> ' + c.observaciones : ''}
+                <div style="background:#e8f4fd; border:1px solid #b8daff; padding:6px 8px; border-radius:5px; margin:6px 0;">
+                  <b style="color:#0a84ff;">Stock de Sueros</b><br>
+                  <div style="font-size:0.8rem; margin-top:3px; line-height:1.45;">
+                    • Suero Antiofídico <b>Bivalente</b>: <b>${c.bivalente_total != null ? c.bivalente_total : 0}</b><br>
+                    • Suero Antiofídico <b>Polivalente</b>: <b>${c.polivalente_total != null ? c.polivalente_total : 0}</b><br>
+                    • Suero <b>Antiescorpiónico</b>: <b>${c.antiescorpionico_total != null ? c.antiescorpionico_total : 0}</b>
+                  </div>
+                </div>
+                ${c.observaciones ? '<b>Observaciones:</b> ' + c.observaciones : ''}
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-top:10px; flex-wrap:wrap;">
                 <button onclick="verEvacuadosCentro('${c.id}')" style="background:#0a84ff; color:#fff; border:none; padding:6px 8px; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.75rem; min-height:34px;">👥 Personas</button>
@@ -1583,13 +1605,24 @@
     function verInsumosCentro(idCentro) {
       const centro = centrosData.find(c => String(c.id).trim() === String(idCentro).trim());
       if (!centro) return;
-      document.getElementById('insumos-titulo').innerText = `Insumos - ${centro.nombre}`;
-      const stockTxt = centro.stockSueros || centro.stock_sueros || 'Sin registrar';
-      const insTxt = centro.insumos || centro.agua || 'Sin insumos registrados';
+      document.getElementById('insumos-titulo').innerText = `Insumos y Stock de Sueros - ${centro.nombre}`;
+      const insTxt = centro.insumos || 'Sin insumos registrados';
+      const detalle = centro.stock_sueros_detalle || centro.stockSueros || centro.stock_sueros || 'Sin detalle de lotes registrado';
+      const biv = centro.bivalente_total != null ? centro.bivalente_total : 0;
+      const pol = centro.polivalente_total != null ? centro.polivalente_total : 0;
+      const ant = centro.antiescorpionico_total != null ? centro.antiescorpionico_total : 0;
       document.getElementById('insumos-contenido').innerHTML =
-        `<div><b>Insumos:</b> ${insTxt}</div>` +
-        `<div style="margin-top:8px;"><b>Stock Sueros:</b> ${stockTxt}</div>` +
-        `<div style="margin-top:4px; font-size:0.85rem; color:#495057;">Total (detalle abreviado): Suero Bivalente, Suero Polivalente y Suero Antiescorpionico</div>`;
+        `<div style="margin-bottom:10px;"><b>Insumos generales:</b><br>${insTxt}</div>` +
+        `<div style="background:#e8f4fd; border:1px solid #b8daff; padding:10px; border-radius:6px; margin-bottom:12px;">
+          <b style="color:#0a84ff; font-size:0.95rem;">Stock de Sueros (totales)</b>
+          <div style="margin-top:6px; line-height:1.6; font-size:0.9rem;">
+            • Suero Antiofídico <b>Bivalente</b>: <b>${biv}</b> frasco(s)<br>
+            • Suero Antiofídico <b>Polivalente</b>: <b>${pol}</b> frasco(s)<br>
+            • Suero <b>Antiescorpiónico</b>: <b>${ant}</b> frasco(s)
+          </div>
+        </div>` +
+        `<div style="margin-top:4px;"><b>Detalle de lotes y vencimientos:</b></div>` +
+        `<div style="background:#f8f9fa; border:1px solid #dee2e6; padding:10px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family:monospace; font-size:0.82rem; line-height:1.45;">${detalle}</div>`;
       abrirModal('modalInsumos');
     }
 
