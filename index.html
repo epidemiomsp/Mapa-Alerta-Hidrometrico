@@ -1607,19 +1607,8 @@
       document.getElementById('insumos-titulo').innerText = `Insumos y Stock de Sueros - ${centro.nombre}`;
       const insTxt = centro.insumos || 'Sin insumos registrados';
       const detalle = centro.stock_sueros_detalle || centro.stockSueros || centro.stock_sueros || 'Sin detalle de lotes registrado';
-      const biv = centro.bivalente_total != null ? centro.bivalente_total : 0;
-      const pol = centro.polivalente_total != null ? centro.polivalente_total : 0;
-      const ant = centro.antiescorpionico_total != null ? centro.antiescorpionico_total : 0;
       document.getElementById('insumos-contenido').innerHTML =
         `<div style="margin-bottom:10px;"><b>Insumos generales:</b><br>${insTxt}</div>` +
-        `<div style="background:#e8f4fd; border:1px solid #b8daff; padding:10px; border-radius:6px; margin-bottom:12px;">
-          <b style="color:#0a84ff; font-size:0.95rem;">Stock de Sueros (totales)</b>
-          <div style="margin-top:6px; line-height:1.6; font-size:0.9rem;">
-            • Suero Antiofídico <b>Bivalente</b>: <b>${biv}</b> frasco(s)<br>
-            • Suero Antiofídico <b>Polivalente</b>: <b>${pol}</b> frasco(s)<br>
-            • Suero <b>Antiescorpiónico</b>: <b>${ant}</b> frasco(s)
-          </div>
-        </div>` +
         `<div style="margin-top:4px;"><b>Detalle de lotes y vencimientos:</b></div>` +
         `<div style="background:#f8f9fa; border:1px solid #dee2e6; padding:10px; border-radius:6px; margin-top:6px; white-space:pre-wrap; font-family:monospace; font-size:0.82rem; line-height:1.45;">${detalle}</div>`;
       abrirModal('modalInsumos');
@@ -1722,3 +1711,4 @@
   </script>
 </body>
 </html>
+```[cite: 4, 5]
